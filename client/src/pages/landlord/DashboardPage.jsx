@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import axiosClient from '../../api/axiosClient';
 import StatCard from '../../components/StatCard';
 
@@ -70,10 +70,21 @@ const DashboardPage = () => {
 
   const { roomStats, monthlyRevenue, unpaidInvoices } = dashboard;
 
-  const totalRevenue = monthlyRevenue.reduce(
-    (total, item) => total + item.totalRevenue,
-    0
-  );
+  // Ghi nhớ tổng doanh thu, chỉ tính lại khi monthlyRevenue thay đổi
+  const totalRevenue = useMemo(() => {
+    return monthlyRevenue.reduce(
+      (total, item) => total + item.totalRevenue,
+      0
+    );
+  }, [monthlyRevenue]);
+
+  // Tính tổng số hóa đơn chưa thanh toán
+  const totalUnpaid = useMemo(() => {
+    return unpaidInvoices.reduce(
+      (total, invoice) => total + invoice.totalAmount,
+      0
+    );
+  }, [unpaidInvoices]);
 
   return (
     <div className="min-h-screen space-y-6 bg-gray-50 p-5">
@@ -116,13 +127,13 @@ const DashboardPage = () => {
         <StatCard
           title="Tổng doanh thu"
           value={formatMoney(totalRevenue)}
-          subtitle="Tổng doanh thu từ dữ liệu hóa đơn đã thu"
+          subtitle="Tổng doanh thu từ hóa đơn đã thu"
           colorClass="text-purple-600"
         />
 
       </div>
 
-      {/* Phòng đang sửa */}
+      {/* Thống kê phòng đang sửa */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <p className="text-sm text-gray-500">
           Số phòng đang sửa chữa
@@ -133,7 +144,7 @@ const DashboardPage = () => {
         </p>
       </div>
 
-      {/* Doanh thu theo tháng */}
+      {/* Thống kê doanh thu theo tháng */}
       <div className="overflow-hidden rounded-xl bg-white shadow-sm">
 
         <h2 className="border-b p-5 text-lg font-bold text-gray-800">
@@ -181,7 +192,7 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Danh sách phòng nợ tiền */}
+      {/* Danh sách phòng chưa thanh toán */}
       <div className="overflow-hidden rounded-xl bg-white shadow-sm">
 
         <h2 className="border-b p-5 text-lg font-bold text-gray-800">
@@ -244,7 +255,18 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Nút tải lại */}
+      {/* Tổng tiền chưa thanh toán */}
+      <div className="rounded-xl border border-red-200 bg-white p-5 shadow-sm">
+        <p className="text-sm text-gray-500">
+          Tổng tiền chưa thanh toán
+        </p>
+
+        <p className="mt-1 text-2xl font-bold text-red-600">
+          {formatMoney(totalUnpaid)}
+        </p>
+      </div>
+
+      {/* Nút làm mới dữ liệu */}
       <div className="text-right">
         <button
           onClick={fetchDashboard}
