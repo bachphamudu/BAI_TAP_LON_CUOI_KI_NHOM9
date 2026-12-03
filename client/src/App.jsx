@@ -1,6 +1,13 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from 'react-router-dom';
+
 import ContractsManagePage from './pages/landlord/ContractsManagePage';
+import DashboardPage from './pages/landlord/DashboardPage';
 
 function App() {
   return (
@@ -14,6 +21,11 @@ function App() {
         <Route
           path="/landlord/contracts"
           element={<ContractsManagePage />}
+        />
+
+        <Route
+          path="/landlord/dashboard"
+          element={<DashboardPage />}
         />
       </Routes>
     </BrowserRouter>
