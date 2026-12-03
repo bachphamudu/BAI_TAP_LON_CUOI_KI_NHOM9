@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Contract from '../models/Contract.js';
 import Room from '../models/Room.js';
 import User from '../models/User.js';
+import Inquiry from '../models/Inquiry.js';
 import { ApiError } from '../middlewares/errorMiddleware.js';
 
 // Lấy danh sách hợp đồng
@@ -113,6 +114,13 @@ export const createContract = async (req, res, next) => {
     // Chuyển trạng thái phòng sang Đang thuê
     room.status = 'Đang thuê';
     await room.save();
+
+    // Xóa lịch hẹn xem phòng của người thuê vừa ký hợp đồng
+    const deletedInquiries = await Inquiry.deleteMany({
+      room: roomId,
+      guestName: tenant.fullName,
+      guestPhone: tenant.phone
+});
 
     // Lấy thông tin hợp đồng sau khi tạo
     const populatedContract = await Contract.findById(contract._id)
