@@ -6,9 +6,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { connectDB } from './config/db.js';
+
 import contractRoutes from './routes/contractRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import invoiceRoutes from './routes/invoiceRoutes.js';
+import roomRoutes from './routes/roomRoutes.js';
 
 import {
   notFound,
@@ -46,6 +48,9 @@ app.use('/api/contracts', contractRoutes);
 
 // API hóa đơn và thống kê Dashboard
 app.use('/api/invoices', invoiceRoutes);
+
+// API lấy danh sách phòng trống
+app.use('/api/rooms', roomRoutes);
 
 // Middleware xử lý lỗi
 app.use(notFound);
