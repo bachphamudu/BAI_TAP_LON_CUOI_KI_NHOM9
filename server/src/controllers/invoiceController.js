@@ -9,6 +9,9 @@ export const generateBulkInvoices = async (req, res, next) => {
     if (!month || !Array.isArray(readings) || readings.length === 0) {
       throw new ApiError(400, 'Vui lòng chọn tháng và nhập chỉ số điện nước hợp lệ');
     }
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+      throw new ApiError(400, 'Kỳ hóa đơn không hợp lệ (định dạng YYYY-MM)');
+    }
 
     const errors = [];
     const created = [];
@@ -66,6 +69,36 @@ export const generateBulkInvoices = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Không thể tạo hóa đơn do dữ liệu chỉ số không hợp lệ', errors });
     }
     res.status(201).json({ success: true, data: created, errors });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getInvoices = async (req, res, next) => {
+  try {
+    const filter = req.user.role === 'tenant' ? { tenant: req.user._id } : {};
+    if (req.query.status) filter.status = req.query.status;
+
+    const invoices = await Invoice.find(filter)
+      .populate('room', 'roomNumber')
+      .populate('tenant', 'fullName phone')
+      .sort({ month: -1, createdAt: -1 });
+
+    res.status(200).json({ success: true, data: invoices });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const markInvoicePaid = async (req, res, next) => {
+  try {
+    const invoice = await Invoice.findById(req.params.id);
+    if (!invoice) throw new ApiError(404, 'Không tìm thấy hóa đơn');
+    if (invoice.status === 'Đã thu') throw new ApiError(400, 'Hóa đơn này đã được thu tiền');
+
+    invoice.status = 'Đã thu';
+    await invoice.save();
+    res.status(200).json({ success: true, data: invoice });
   } catch (error) {
     next(error);
   }
