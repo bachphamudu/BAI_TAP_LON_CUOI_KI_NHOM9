@@ -7,6 +7,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import RepairsManagePage from './pages/landlord/RepairsManagePage';
+import TenantPortalPage from './pages/tenant/TenantPortalPage';
 
 function App() {
   return (
@@ -18,6 +20,14 @@ function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route
+                path="/tenant"
+                element={
+                  <ProtectedRoute allowedRoles={['tenant']}>
+                    <TenantPortalPage />
+                  </ProtectedRoute>
+                }
+              />
             </Route>
 
             <Route
@@ -36,6 +46,7 @@ function App() {
                   </div>
                 }
               />
+              <Route path="repairs" element={<RepairsManagePage />} />
             </Route>
           </Routes>
         </BrowserRouter>

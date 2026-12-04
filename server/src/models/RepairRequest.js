@@ -1,4 +1,4 @@
-import mongoose from 'mongose';
+import mongoose from 'mongoose';
 const repairRequestSchema = new mongoose.Schema(
     {
         room: { type: mongoose.Schema.Types.ObjectId, ref: 'Room', required: true }, 
