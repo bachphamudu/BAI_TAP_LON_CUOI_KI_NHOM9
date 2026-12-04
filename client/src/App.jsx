@@ -1,34 +1,44 @@
-
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate
-} from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 
 import ContractsManagePage from './pages/landlord/ContractsManagePage';
 import DashboardPage from './pages/landlord/DashboardPage';
+import ContractPrintPage from './pages/landlord/ContractPrintPage';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={<Navigate to="/landlord/contracts" replace />}
-        />
+    <Routes>
 
-        <Route
-          path="/landlord/contracts"
-          element={<ContractsManagePage />}
-        />
+      {/* Trang mặc định */}
+      <Route
+        path="/"
+        element={<Navigate to="/landlord/contracts" replace />}
+      />
 
-        <Route
-          path="/landlord/dashboard"
-          element={<DashboardPage />}
-        />
-      </Routes>
-    </BrowserRouter>
+      {/* Trang quản lý hợp đồng */}
+      <Route
+        path="/landlord/contracts"
+        element={<ContractsManagePage />}
+      />
+
+      {/* Trang Dashboard */}
+      <Route
+        path="/landlord/dashboard"
+        element={<DashboardPage />}
+      />
+
+      {/* Trang in hợp đồng riêng */}
+      <Route
+        path="/landlord/contracts/print"
+        element={<ContractPrintPage />}
+      />
+
+      {/* Đường dẫn không tồn tại */}
+      <Route
+        path="*"
+        element={<Navigate to="/landlord/contracts" replace />}
+      />
+
+    </Routes>
   );
 }
 

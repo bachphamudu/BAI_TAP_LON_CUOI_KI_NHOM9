@@ -1,8 +1,10 @@
-
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
 
 const ContractsManagePage = () => {
+  const navigate = useNavigate();
+
   const [contracts, setContracts] = useState([]);
   const [vacantRooms, setVacantRooms] = useState([]);
   const [tenants, setTenants] = useState([]);
@@ -19,12 +21,11 @@ const ContractsManagePage = () => {
     deposit: ''
   });
 
-  // Định dạng tiền Việt Nam
   const formatMoney = (amount) => {
     return Number(amount || 0).toLocaleString('vi-VN') + ' đ';
   };
 
-  // Tải danh sách hợp đồng, phòng trống và người thuê
+  // Tải dữ liệu từ Backend
   const loadData = async () => {
     try {
       setLoading(true);
@@ -42,7 +43,7 @@ const ContractsManagePage = () => {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        'Không thể tải dữ liệu. Vui lòng kiểm tra đăng nhập và kết nối máy chủ.'
+        'Không thể tải dữ liệu. Vui lòng kiểm tra kết nối.'
       );
     } finally {
       setLoading(false);
@@ -53,7 +54,7 @@ const ContractsManagePage = () => {
     loadData();
   }, []);
 
-  // Cập nhật dữ liệu form
+  // Cập nhật form
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -63,7 +64,7 @@ const ContractsManagePage = () => {
     }));
   };
 
-  // Tạo hợp đồng mới
+  // Tạo hợp đồng
   const handleCreate = async (e) => {
     e.preventDefault();
 
@@ -100,7 +101,7 @@ const ContractsManagePage = () => {
         deposit: Number(form.deposit)
       });
 
-      setSuccess('Tạo hợp đồng thành công! Phòng đã chuyển sang trạng thái Đang thuê.');
+      setSuccess('Tạo hợp đồng thành công!');
 
       setForm({
         roomId: '',
@@ -132,7 +133,7 @@ const ContractsManagePage = () => {
     try {
       await axiosClient.patch(`/contracts/${id}/terminate`);
 
-      setSuccess('Kết thúc hợp đồng thành công! Phòng đã được chuyển về trạng thái Trống.');
+      setSuccess('Kết thúc hợp đồng thành công!');
 
       await loadData();
     } catch (err) {
@@ -140,6 +141,13 @@ const ContractsManagePage = () => {
         err.response?.data?.message || 'Không thể kết thúc hợp đồng.'
       );
     }
+  };
+
+  // Mở trang in hợp đồng riêng
+  const handlePrintContract = (contract) => {
+    navigate('/landlord/contracts/print', {
+      state: { contract }
+    });
   };
 
   if (loading) {
@@ -152,6 +160,7 @@ const ContractsManagePage = () => {
 
   return (
     <div className="space-y-6 p-4">
+
       <h1 className="text-2xl font-bold text-gray-800">
         Quản lý hợp đồng thuê phòng
       </h1>
@@ -180,7 +189,6 @@ const ContractsManagePage = () => {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 
-          {/* Chọn phòng */}
           <div>
             <label className="mb-1 block text-sm font-medium">
               Phòng trống
@@ -202,7 +210,6 @@ const ContractsManagePage = () => {
             </select>
           </div>
 
-          {/* Chọn người thuê */}
           <div>
             <label className="mb-1 block text-sm font-medium">
               Người thuê
@@ -224,7 +231,6 @@ const ContractsManagePage = () => {
             </select>
           </div>
 
-          {/* Ngày bắt đầu */}
           <div>
             <label className="mb-1 block text-sm font-medium">
               Ngày bắt đầu
@@ -239,7 +245,6 @@ const ContractsManagePage = () => {
             />
           </div>
 
-          {/* Ngày kết thúc */}
           <div>
             <label className="mb-1 block text-sm font-medium">
               Ngày kết thúc
@@ -254,7 +259,6 @@ const ContractsManagePage = () => {
             />
           </div>
 
-          {/* Tiền cọc */}
           <div>
             <label className="mb-1 block text-sm font-medium">
               Tiền đặt cọc (VNĐ)
@@ -270,6 +274,7 @@ const ContractsManagePage = () => {
               className="w-full rounded-lg border p-2"
             />
           </div>
+
         </div>
 
         <button
@@ -280,13 +285,15 @@ const ContractsManagePage = () => {
         </button>
       </form>
 
-      {/* Danh sách hợp đồng */}
+      {/* Bảng hợp đồng */}
       <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
+
         <h2 className="p-5 text-lg font-bold text-gray-800">
           Danh sách hợp đồng
         </h2>
 
         <table className="w-full border-collapse text-left text-sm">
+
           <thead className="bg-gray-100">
             <tr>
               <th className="p-3">Phòng</th>
@@ -301,16 +308,14 @@ const ContractsManagePage = () => {
           <tbody>
             {contracts.length === 0 ? (
               <tr>
-                <td
-                  colSpan="6"
-                  className="p-5 text-center text-gray-500"
-                >
+                <td colSpan="6" className="p-5 text-center text-gray-500">
                   Chưa có hợp đồng nào.
                 </td>
               </tr>
             ) : (
               contracts.map((contract) => (
                 <tr key={contract._id} className="border-t">
+
                   <td className="p-3 font-semibold">
                     {contract.room?.roomNumber || 'Không có dữ liệu'}
                   </td>
@@ -341,23 +346,39 @@ const ContractsManagePage = () => {
                     </span>
                   </td>
 
+                  {/* Thao tác */}
                   <td className="p-3">
-                    {contract.status === 'Hiệu lực' && (
+                    <div className="flex flex-wrap gap-2">
+
                       <button
                         type="button"
-                        onClick={() => handleTerminate(contract._id)}
-                        className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
+                        onClick={() => handlePrintContract(contract)}
+                        className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
                       >
-                        Kết thúc HĐ
+                        In hợp đồng
                       </button>
-                    )}
+
+                      {contract.status === 'Hiệu lực' && (
+                        <button
+                          type="button"
+                          onClick={() => handleTerminate(contract._id)}
+                          className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
+                        >
+                          Kết thúc HĐ
+                        </button>
+                      )}
+
+                    </div>
                   </td>
+
                 </tr>
               ))
             )}
           </tbody>
+
         </table>
       </div>
+
     </div>
   );
 };
