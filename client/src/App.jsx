@@ -4,6 +4,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import MainLayout from './layouts/MainLayout';
 import LandlordLayout from './layouts/LandlordLayout';
 import ProtectedRoute from './components/ProtectedRoute';
+import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 
@@ -14,7 +15,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<MainLayout />}>
-              <Route path="/" element={<div className="text-center py-10">Trang chủ danh sách phòng</div>} />
+              <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
             </Route>
@@ -27,7 +28,14 @@ function App() {
                 </ProtectedRoute>
               }
             >
-              <Route path="rooms" element={<div className="p-6 bg-white dark:bg-slate-800 rounded-xl">Quản lý phòng & Khách hẹn (Sắp hoàn thiện ở Commit 5)</div>} />
+              <Route
+                path="rooms"
+                element={
+                  <div className="p-6 bg-white dark:bg-slate-800 rounded-xl">
+                    Quản lý phòng & Khách hẹn
+                  </div>
+                }
+              />
             </Route>
           </Routes>
         </BrowserRouter>
