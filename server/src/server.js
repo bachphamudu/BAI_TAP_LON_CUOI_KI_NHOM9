@@ -9,6 +9,7 @@ import { connectDB } from './config/db.js';
 import { notFound, errorHandler } from './middlewares/errorMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
 import roomRoutes from './routes/roomRoutes.js';
+import repairRoutes from './routes/repairRoutes.js';
 
 import contractRoutes from './routes/contractRoutes.js';
 import authRoutes from './routes/authRoutes.js';
@@ -45,6 +46,7 @@ app.use('/uploads', express.static(uploadsDir));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/rooms', roomRoutes);
+app.use('/api/repairs', repairRoutes);
 
 // API kiểm tra Server
 app.get('/api/health', (req, res) => {
