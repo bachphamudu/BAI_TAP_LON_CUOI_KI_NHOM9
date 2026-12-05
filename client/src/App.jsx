@@ -7,6 +7,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import RoomsManagePage from './pages/RoomsManagePage';
 
 function App() {
   return (
@@ -28,14 +29,7 @@ function App() {
                 </ProtectedRoute>
               }
             >
-              <Route
-                path="rooms"
-                element={
-                  <div className="p-6 bg-white dark:bg-slate-800 rounded-xl">
-                    Quản lý phòng & Khách hẹn
-                  </div>
-                }
-              />
+              <Route path="rooms" element={<RoomsManagePage />} />
             </Route>
           </Routes>
         </BrowserRouter>
