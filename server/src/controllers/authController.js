@@ -1,34 +1,48 @@
-
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import { ApiError } from '../middlewares/errorMiddleware.js';
 
-const generateToken = (id, role) => {
-  return jwt.sign({ id, role }, process.env.JWT_SECRET, {
+const generateToken = (id) => {
+  return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
   });
 };
+
+const GMAIL_REGEX = /^[\w.-]+@gmail\.com$/i;
+const PHONE_REGEX = /^0\d{9}$/;
 
 export const register = async (req, res, next) => {
   try {
     const { fullName, email, phone, password, role } = req.body;
 
     if (!fullName || !email || !phone || !password) {
-      throw new ApiError(400, 'Vui lòng điền đầy đủ thông tin bắt buộc');
+      res.status(400);
+      throw new Error('Vui lòng điền đầy đủ thông tin');
+    }
+    if (!GMAIL_REGEX.test(email)) {
+      res.status(400);
+      throw new Error('Email phải có định dạng hợp lệ và kết thúc bằng @gmail.com');
+    }
+    if (!PHONE_REGEX.test(phone)) {
+      res.status(400);
+      throw new Error('Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0');
+    }
+    if (password.length < 6) {
+      res.status(400);
+      throw new Error('Mật khẩu phải có ít nhất 6 ký tự');
     }
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      throw new ApiError(400, 'Email này đã được sử dụng');
+    const userExists = await User.findOne({ email: email.toLowerCase() });
+    if (userExists) {
+      res.status(400);
+      throw new Error('Địa chỉ Gmail này đã được đăng ký');
     }
 
-    const validRole = role === 'landlord' ? 'landlord' : 'tenant';
     const user = await User.create({
       fullName,
       email,
       phone,
       password,
-      role: validRole
+      role: role === 'landlord' ? 'landlord' : 'tenant'
     });
 
     res.status(201).json({
@@ -39,7 +53,10 @@ export const register = async (req, res, next) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
-        token: generateToken(user._id, user.role)
+        cccd: user.cccd,
+        dob: user.dob,
+        avatar: user.avatar,
+        token: generateToken(user._id)
       }
     });
   } catch (error) {
@@ -50,17 +67,14 @@ export const register = async (req, res, next) => {
 export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    const user = await User.findOne({ email: email?.toLowerCase() }).select('+password');
 
-    if (!email || !password) {
-      throw new ApiError(400, 'Vui lòng nhập email và mật khẩu');
-    }
-
-    const user = await User.findOne({ email });
     if (!user || !(await user.matchPassword(password))) {
-      throw new ApiError(401, 'Email hoặc mật khẩu không chính xác');
+      res.status(401);
+      throw new Error('Gmail hoặc mật khẩu không chính xác');
     }
 
-    res.status(200).json({
+    res.json({
       success: true,
       data: {
         _id: user._id,
@@ -68,7 +82,10 @@ export const login = async (req, res, next) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
-        token: generateToken(user._id, user.role)
+        cccd: user.cccd,
+        dob: user.dob,
+        avatar: user.avatar,
+        token: generateToken(user._id)
       }
     });
   } catch (error) {
@@ -76,22 +93,6 @@ export const login = async (req, res, next) => {
   }
 };
 
-export const getMe = async (req, res, next) => {
-  try {
-    res.status(200).json({
-      success: true,
-      data: req.user
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getTenants = async (req, res, next) => {
-  try {
-    const tenants = await User.find({ role: 'tenant' }).select('-password');
-    res.status(200).json({ success: true, data: tenants });
-  } catch (error) {
-    next(error);
-  }
+export const getMe = async (req, res) => {
+  res.json({ success: true, data: req.user });
 };
