@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 const invoiceSchema = new mongoose.Schema(
@@ -5,7 +6,7 @@ const invoiceSchema = new mongoose.Schema(
     room: { type: mongoose.Schema.Types.ObjectId, ref: 'Room', required: true },
     contract: { type: mongoose.Schema.Types.ObjectId, ref: 'Contract', required: true },
     tenant: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    month: { type: String, required: true }, // dạng "2026-11"
+    month: { type: String, required: true },
     oldElec: { type: Number, required: true, min: 0 },
     newElec: { type: Number, required: true, min: 0 },
     elecPrice: { type: Number, required: true },
@@ -15,7 +16,11 @@ const invoiceSchema = new mongoose.Schema(
     roomPrice: { type: Number, required: true },
     serviceFee: { type: Number, required: true },
     totalAmount: { type: Number, required: true },
-    status: { type: String, enum: ['Chưa thu', 'Đã thu'], default: 'Chưa thu' }
+    status: {
+      type: String,
+      enum: ['Chưa thu', 'Đã thu'],
+      default: 'Chưa thu'
+    }
   },
   { timestamps: true }
 );

@@ -1,0 +1,105 @@
+
+.contract-print-wrapper {
+  min-height: 100vh;
+  padding: 24px;
+  background-color: #e5e7eb;
+  color: #000;
+  font-family: "Times New Roman", Times, serif;
+}
+
+.contract-paper {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 20mm;
+  box-sizing: border-box;
+  background: #fff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 13pt;
+  line-height: 1.5;
+  color: #000;
+}
+
+.contract-paper h1,
+.contract-paper h2,
+.contract-paper h3 {
+  color: #000;
+  line-height: 1.4;
+}
+
+.contract-paper p {
+  margin-top: 5px;
+  margin-bottom: 5px;
+  text-align: justify;
+}
+
+.contract-paper .signature-section {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.no-print {
+  display: flex;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .contract-print-wrapper,
+  .contract-print-wrapper * {
+    visibility: visible !important;
+  }
+
+  .contract-print-wrapper {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .contract-paper {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 20mm;
+    box-shadow: none;
+    font-size: 13pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .contract-paper h3 {
+    break-after: avoid;
+  }
+
+  .contract-paper p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .signature-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
