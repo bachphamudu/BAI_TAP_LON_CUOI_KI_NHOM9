@@ -70,7 +70,6 @@ const HomePage = () => {
 
   return (
     <div className="space-y-6">
-      {/* Banner giới thiệu */}
       <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 md:p-8 text-white shadow-sm">
         <h1 className="text-2xl md:text-3xl font-bold mb-2">Tìm kiếm phòng trọ phù hợp với bạn</h1>
         <p className="text-blue-100 text-sm md:text-base">
@@ -78,7 +77,6 @@ const HomePage = () => {
         </p>
       </div>
 
-      {/* Thanh tìm kiếm & bộ lọc */}
       <form
         onSubmit={handleFilterSubmit}
         className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
@@ -143,7 +141,6 @@ const HomePage = () => {
         </div>
       </form>
 
-      {/* Kết quả hiển thị */}
       <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
         <span>
           Tìm thấy <b>{totalRooms}</b> phòng phù hợp
@@ -223,7 +220,6 @@ const HomePage = () => {
         </div>
       )}
 
-      {/* Điều hướng phân trang */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-2">
           <button
@@ -258,7 +254,6 @@ const HomePage = () => {
         </div>
       )}
 
-      {/* Modal đặt lịch xem phòng */}
       {selectedRoom && (
         <InquiryModal room={selectedRoom} onClose={() => setSelectedRoom(null)} />
       )}

@@ -52,7 +52,6 @@ export const getRoomById = async (req, res, next) => {
       throw new Error('Không tìm thấy phòng trọ');
     }
 
-    // Truy vấn hợp đồng đang hiệu lực (tương thích cả trước và sau khi TV2 merge code)
     let activeTenant = null;
     if (room.status === 'Đang thuê') {
       const activeContract = await mongoose.connection.db
