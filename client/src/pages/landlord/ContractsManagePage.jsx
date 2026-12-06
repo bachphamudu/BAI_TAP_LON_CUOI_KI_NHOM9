@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const ContractsManagePage = () => {
   const navigate = useNavigate();
@@ -12,6 +13,9 @@ const ContractsManagePage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  const [terminateTarget, setTerminateTarget] = useState(null);
+  const [terminating, setTerminating] = useState(false);
 
   const [form, setForm] = useState({
     roomId: '',
@@ -25,7 +29,6 @@ const ContractsManagePage = () => {
     return Number(amount || 0).toLocaleString('vi-VN') + ' đ';
   };
 
-  // Tải dữ liệu từ Backend
   const loadData = async () => {
     try {
       setLoading(true);
@@ -54,7 +57,6 @@ const ContractsManagePage = () => {
     loadData();
   }, []);
 
-  // Cập nhật form
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -64,7 +66,6 @@ const ContractsManagePage = () => {
     }));
   };
 
-  // Tạo hợp đồng
   const handleCreate = async (e) => {
     e.preventDefault();
 
@@ -119,31 +120,39 @@ const ContractsManagePage = () => {
     }
   };
 
-  // Kết thúc hợp đồng
-  const handleTerminate = async (id) => {
-    const confirmed = window.confirm(
-      'Bạn có chắc chắn muốn kết thúc hợp đồng này không?'
-    );
+  const handleTerminate = (contract) => {
+    setTerminateTarget(contract);
+  };
 
-    if (!confirmed) return;
+  const closeTerminateModal = () => {
+    if (terminating) return;
+    setTerminateTarget(null);
+  };
+
+  const handleConfirmTerminate = async () => {
+    if (!terminateTarget) return;
 
     setError('');
     setSuccess('');
 
     try {
-      await axiosClient.patch(`/contracts/${id}/terminate`);
+      setTerminating(true);
+      await axiosClient.patch(`/contracts/${terminateTarget._id}/terminate`);
 
       setSuccess('Kết thúc hợp đồng thành công!');
+      setTerminateTarget(null);
 
       await loadData();
     } catch (err) {
       setError(
         err.response?.data?.message || 'Không thể kết thúc hợp đồng.'
       );
+      setTerminateTarget(null);
+    } finally {
+      setTerminating(false);
     }
   };
 
-  // Mở trang in hợp đồng riêng
   const handlePrintContract = (contract) => {
     navigate('/landlord/contracts/print', {
       state: { contract }
@@ -165,7 +174,6 @@ const ContractsManagePage = () => {
         Quản lý hợp đồng thuê phòng
       </h1>
 
-      {/* Thông báo */}
       {error && (
         <div className="rounded-lg bg-red-100 p-3 text-red-700">
           {error}
@@ -178,7 +186,6 @@ const ContractsManagePage = () => {
         </div>
       )}
 
-      {/* Form tạo hợp đồng */}
       <form
         onSubmit={handleCreate}
         className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
@@ -285,7 +292,6 @@ const ContractsManagePage = () => {
         </button>
       </form>
 
-      {/* Bảng hợp đồng */}
       <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
 
         <h2 className="p-5 text-lg font-bold text-gray-800">
@@ -346,7 +352,6 @@ const ContractsManagePage = () => {
                     </span>
                   </td>
 
-                  {/* Thao tác */}
                   <td className="p-3">
                     <div className="flex flex-wrap gap-2">
 
@@ -361,7 +366,7 @@ const ContractsManagePage = () => {
                       {contract.status === 'Hiệu lực' && (
                         <button
                           type="button"
-                          onClick={() => handleTerminate(contract._id)}
+                          onClick={() => handleTerminate(contract)}
                           className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
                         >
                           Kết thúc HĐ
@@ -378,6 +383,18 @@ const ContractsManagePage = () => {
 
         </table>
       </div>
+
+      <ConfirmModal
+        isOpen={!!terminateTarget}
+        title="Kết thúc hợp đồng"
+        message={`Bạn có chắc chắn muốn kết thúc hợp đồng phòng ${terminateTarget?.room?.roomNumber || ''} của ${terminateTarget?.tenant?.fullName || 'người thuê'}? Phòng sẽ chuyển về trạng thái Trống và người thuê sẽ mất quyền xem thông báo.`}
+        confirmText="Kết thúc"
+        cancelText="Hủy"
+        loadingText="Đang xử lý..."
+        loading={terminating}
+        onConfirm={handleConfirmTerminate}
+        onCancel={closeTerminateModal}
+      />
 
     </div>
   );

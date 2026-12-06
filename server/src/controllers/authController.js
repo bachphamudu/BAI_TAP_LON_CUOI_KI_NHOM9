@@ -96,3 +96,14 @@ export const login = async (req, res, next) => {
 export const getMe = async (req, res) => {
   res.json({ success: true, data: req.user });
 };
+
+export const getTenants = async (req, res, next) => {
+  try {
+    const tenants = await User.find({ role: 'tenant' })
+      .select('fullName email phone')
+      .sort({ fullName: 1 });
+    res.json({ success: true, count: tenants.length, data: tenants });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -162,3 +162,12 @@ export const deleteInquiry = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getAvailableRooms = async (req, res, next) => {
+  try {
+    const rooms = await Room.find({ status: 'Trống' }).sort({ roomNumber: 1 });
+    res.json({ success: true, count: rooms.length, data: rooms });
+  } catch (error) {
+    next(error);
+  }
+};

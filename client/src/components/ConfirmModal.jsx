@@ -6,6 +6,7 @@ const ConfirmModal = ({
   message,
   confirmText = 'Xóa',
   cancelText = 'Hủy',
+  loadingText = 'Đang xóa...',
   loading = false,
   onConfirm,
   onCancel
@@ -51,7 +52,7 @@ const ConfirmModal = ({
               disabled={loading}
               className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium disabled:opacity-50"
             >
-              {loading ? 'Đang xóa...' : confirmText}
+              {loading ? loadingText : confirmText}
             </button>
           </div>
         </div>

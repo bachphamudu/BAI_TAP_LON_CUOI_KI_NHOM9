@@ -41,7 +41,6 @@ const contractSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Mỗi phòng chỉ được có một hợp đồng còn hiệu lực
 contractSchema.index(
   { room: 1 },
   {

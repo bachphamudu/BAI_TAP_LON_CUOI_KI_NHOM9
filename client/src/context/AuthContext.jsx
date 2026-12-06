@@ -11,15 +11,17 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const { data } = await axiosClient.post('/auth/login', { email, password });
-    setUser(data.data);
     localStorage.setItem('userInfo', JSON.stringify(data.data));
+    sessionStorage.setItem('showLoginNotices', '1'); 
+    setUser(data.data);
     return data.data;
   };
 
   const register = async (formData) => {
     const { data } = await axiosClient.post('/auth/register', formData);
-    setUser(data.data);
     localStorage.setItem('userInfo', JSON.stringify(data.data));
+    sessionStorage.setItem('showLoginNotices', '1'); 
+    setUser(data.data);
     return data.data;
   };
 

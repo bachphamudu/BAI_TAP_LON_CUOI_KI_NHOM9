@@ -1,24 +1,23 @@
+
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema(
   {
-    fullName: { type: String, required: [true, 'Vui lòng nhập họ tên'], trim: true },
-    email: { type: String, required: [true, 'Vui lòng nhập Gmail'], unique: true, lowercase: true, trim: true },
-    phone: { type: String, required: [true, 'Vui lòng nhập số điện thoại'], trim: true },
-    password: { type: String, required: [true, 'Vui lòng nhập mật khẩu'], minlength: 6, select: false },
-    role: { type: String, enum: ['landlord', 'tenant'], default: 'tenant' },
-    cccd: { type: String, default: '', trim: true },
-    dob: { type: Date, default: null },
-    avatar: { type: String, default: '' }
+    fullName: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+    password: { type: String, required: true, minlength: 6 },
+    role: { type: String, enum: ['landlord', 'tenant'], default: 'tenant' }
   },
   { timestamps: true }
 );
 
-userSchema.pre('save', async function () {
-  if (!this.isModified('password')) return;
+userSchema.pre('save', async function (next) {
+  if (!this.isModified('password')) return next();
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
+  next();
 });
 
 userSchema.methods.matchPassword = async function (enteredPassword) {
