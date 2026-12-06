@@ -8,16 +8,18 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     phone: { type: String, required: true, trim: true },
     password: { type: String, required: true, minlength: 6 },
-    role: { type: String, enum: ['landlord', 'tenant'], default: 'tenant' }
+    role: { type: String, enum: ['landlord', 'tenant'], default: 'tenant' },
+    cccd: { type: String, default: '', trim: true },
+    dob: { type: Date, default: null },
+    avatar: { type: String, default: '' }
   },
   { timestamps: true }
 );
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
 userSchema.methods.matchPassword = async function (enteredPassword) {
