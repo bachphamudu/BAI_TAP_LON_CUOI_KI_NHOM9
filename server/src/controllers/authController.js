@@ -107,3 +107,71 @@ export const getTenants = async (req, res, next) => {
     next(error);
   }
 };
+
+const CCCD_REGEX = /^\d{12}$/;
+const AVATAR_REGEX = /^data:image\/(png|jpe?g|webp);base64,/;
+const MAX_AVATAR_LENGTH = 300000; 
+
+export const updateProfile = async (req, res, next) => {
+  try {
+    const { cccd, dob, avatar } = req.body;
+    const user = await User.findById(req.user._id);
+
+    if (cccd !== undefined) {
+      const value = String(cccd).trim();
+      if (value && !CCCD_REGEX.test(value)) {
+        res.status(400);
+        throw new Error('Số CCCD phải gồm đúng 12 chữ số');
+      }
+      user.cccd = value;
+    }
+
+    if (dob !== undefined) {
+      if (dob === null || dob === '') {
+        user.dob = null;
+      } else {
+        const date = new Date(dob);
+        if (Number.isNaN(date.getTime())) {
+          res.status(400);
+          throw new Error('Ngày sinh không hợp lệ');
+        }
+        if (date > new Date() || date.getUTCFullYear() < 1900) {
+          res.status(400);
+          throw new Error('Ngày sinh phải nằm trong khoảng từ năm 1900 đến hôm nay');
+        }
+        user.dob = date;
+      }
+    }
+
+    if (avatar !== undefined) {
+      if (avatar && !AVATAR_REGEX.test(avatar)) {
+        res.status(400);
+        throw new Error('Ảnh đại diện phải là file ảnh (png, jpg, webp)');
+      }
+      if (avatar.length > MAX_AVATAR_LENGTH) {
+        res.status(400);
+        throw new Error('Ảnh đại diện quá lớn, vui lòng chọn ảnh khác');
+      }
+      user.avatar = avatar;
+    }
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Cập nhật thông tin thành công',
+      data: {
+        _id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        cccd: user.cccd,
+        dob: user.dob,
+        avatar: user.avatar
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};

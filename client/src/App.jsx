@@ -13,6 +13,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import RoomsManagePage from './pages/RoomsManagePage';
 import NotFoundPage from './pages/NotFoundPage';
 import TenantPortalPage from './pages/tenant/TenantPortalPage';
+import ProfilePage from './pages/tenant/ProfilePage';
 import DashboardPage from './pages/landlord/DashboardPage';
 import ContractsManagePage from './pages/landlord/ContractsManagePage';
 import ContractPrintPage from './pages/landlord/ContractPrintPage';
@@ -35,6 +36,15 @@ function App() {
               element={
                 <ProtectedRoute allowedRoles={['tenant']}>
                   <TenantPortalPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/tenant/profile"
+              element={
+                <ProtectedRoute allowedRoles={['tenant']}>
+                  <ProfilePage />
                 </ProtectedRoute>
               }
             />

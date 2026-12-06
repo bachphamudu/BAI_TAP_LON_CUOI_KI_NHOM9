@@ -1,10 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, Sun, Moon, LogOut, Bell, User, LayoutDashboard } from 'lucide-react';
+import { Home, Sun, Moon, LogOut, Bell, User, UserRound, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
 const Navbar = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, canViewNotices } = useAuth();
   const { darkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -26,7 +26,7 @@ const Navbar = () => {
             Tìm phòng
           </Link>
 
-          {user && (
+          {user && canViewNotices && (
             <Link
               to="/notifications"
               className="flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-blue-600"
@@ -53,6 +53,16 @@ const Navbar = () => {
             >
               <User className="w-4 h-4" />
               <span>Phòng của tôi</span>
+            </Link>
+          )}
+
+          {user?.role === 'tenant' && (
+            <Link
+              to="/tenant/profile"
+              className="flex items-center gap-1 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-blue-600"
+            >
+              <UserRound className="w-4 h-4" />
+              <span className="hidden md:inline">Thông tin cá nhân</span>
             </Link>
           )}
 

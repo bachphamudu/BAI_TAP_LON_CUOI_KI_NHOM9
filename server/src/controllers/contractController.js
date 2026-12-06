@@ -17,7 +17,7 @@ export const getContracts = async (req, res, next) => {
         'room',
         'roomNumber block price area status elecPrice waterPrice serviceFee currentElec currentWater'
       )
-      .populate('tenant', 'fullName email phone')
+      .populate('tenant', 'fullName email phone cccd')
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -110,7 +110,7 @@ export const createContract = async (req, res, next) => {
 
     const populatedContract = await Contract.findById(contract._id)
       .populate('room', 'roomNumber block price')
-      .populate('tenant', 'fullName email phone');
+      .populate('tenant', 'fullName email phone cccd');
 
     res.status(201).json({
       success: true,

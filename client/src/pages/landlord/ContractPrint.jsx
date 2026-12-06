@@ -93,7 +93,7 @@ const ContractPrint = ({ contract, onClose }) => {
         <p>Họ và tên: {tenant?.fullName || 'Chưa cập nhật'}</p>
         <p>Số điện thoại: {tenant?.phone || 'Chưa cập nhật'}</p>
         <p>Email: {tenant?.email || 'Chưa cập nhật'}</p>
-        <p>CCCD/CMND: Chưa cập nhật</p>
+        <p>CCCD/CMND: {tenant?.cccd || 'Chưa cập nhật'}</p>
 
         <h3 className="mt-5 font-bold uppercase">
           ĐIỀU 1. THÔNG TIN PHÒNG THUÊ
