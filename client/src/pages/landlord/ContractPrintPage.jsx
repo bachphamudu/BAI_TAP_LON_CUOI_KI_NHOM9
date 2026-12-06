@@ -7,7 +7,6 @@ const ContractPrintPage = () => {
 
   const contract = location.state?.contract;
 
-  // Kiểm tra dữ liệu hợp đồng
   if (!contract) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-4">

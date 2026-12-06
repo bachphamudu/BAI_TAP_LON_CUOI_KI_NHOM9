@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
+import ConfirmModal from '../components/ConfirmModal';
 
 const TYPES = ['Cắt điện/nước', 'Nội quy', 'Nhắc đóng tiền', 'Khác'];
 
@@ -22,6 +23,8 @@ const NotificationsPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -57,14 +60,28 @@ const NotificationsPage = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Bạn có chắc muốn xóa thông báo này?')) return;
+  const handleDelete = (notification) => {
+    setDeleteTarget(notification);
+  };
+
+  const closeDeleteModal = () => {
+    if (deleting) return;
+    setDeleteTarget(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
+      setDeleting(true);
       setError('');
-      await axiosClient.delete(`/notifications/${id}`);
+      await axiosClient.delete(`/notifications/${deleteTarget._id}`);
+      setDeleteTarget(null);
       setReload((n) => n + 1);
     } catch (err) {
       setError(err.response?.data?.message || 'Lỗi xóa thông báo');
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -155,7 +172,7 @@ const NotificationsPage = () => {
                 </div>
                 {isLandlord && (
                   <button
-                    onClick={() => handleDelete(n._id)}
+                    onClick={() => handleDelete(n)}
                     className="px-3 py-1 rounded border text-xs text-rose-600"
                   >
                     Xóa
@@ -166,6 +183,15 @@ const NotificationsPage = () => {
           ))}
         </ul>
       )}
+
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        title="Xóa thông báo"
+        message={`Bạn có chắc muốn xóa thông báo "${deleteTarget?.title || ''}"? Thao tác này không thể hoàn tác.`}
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={closeDeleteModal}
+      />
     </div>
   );
 };

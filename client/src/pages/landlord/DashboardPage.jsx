@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from 'react';
 import axiosClient from '../../api/axiosClient';
 import StatCard from '../../components/StatCard';
@@ -8,18 +7,15 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Định dạng tiền Việt Nam
   const formatMoney = (amount) => {
     return Number(amount || 0).toLocaleString('vi-VN') + ' đ';
   };
 
-  // Định dạng tháng
   const formatMonth = (month) => {
     const [year, monthNumber] = month.split('-');
     return `Tháng ${monthNumber}/${year}`;
   };
 
-  // Lấy dữ liệu Dashboard từ Backend
   const fetchDashboard = async () => {
     try {
       setLoading(true);
@@ -43,6 +39,24 @@ const DashboardPage = () => {
   useEffect(() => {
     fetchDashboard();
   }, []);
+
+  const roomStats = dashboard?.roomStats || {};
+  const monthlyRevenue = dashboard?.monthlyRevenue || [];
+  const unpaidInvoices = dashboard?.unpaidInvoices || [];
+
+  const totalRevenue = useMemo(() => {
+    return monthlyRevenue.reduce(
+      (total, item) => total + item.totalRevenue,
+      0
+    );
+  }, [monthlyRevenue]);
+
+  const totalUnpaid = useMemo(() => {
+    return unpaidInvoices.reduce(
+      (total, invoice) => total + invoice.totalAmount,
+      0
+    );
+  }, [unpaidInvoices]);
 
   if (loading) {
     return (
@@ -68,28 +82,9 @@ const DashboardPage = () => {
 
   if (!dashboard) return null;
 
-  const { roomStats, monthlyRevenue, unpaidInvoices } = dashboard;
-
-  // Ghi nhớ tổng doanh thu, chỉ tính lại khi monthlyRevenue thay đổi
-  const totalRevenue = useMemo(() => {
-    return monthlyRevenue.reduce(
-      (total, item) => total + item.totalRevenue,
-      0
-    );
-  }, [monthlyRevenue]);
-
-  // Tính tổng số hóa đơn chưa thanh toán
-  const totalUnpaid = useMemo(() => {
-    return unpaidInvoices.reduce(
-      (total, invoice) => total + invoice.totalAmount,
-      0
-    );
-  }, [unpaidInvoices]);
-
   return (
     <div className="min-h-screen space-y-6 bg-gray-50 p-5">
 
-      {/* Tiêu đề */}
       <div>
         <h1 className="text-2xl font-bold text-gray-800">
           Tổng quan quản lý nhà trọ
@@ -100,7 +95,6 @@ const DashboardPage = () => {
         </p>
       </div>
 
-      {/* Các thẻ thống kê */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
         <StatCard
@@ -133,7 +127,6 @@ const DashboardPage = () => {
 
       </div>
 
-      {/* Thống kê phòng đang sửa */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <p className="text-sm text-gray-500">
           Số phòng đang sửa chữa
@@ -144,7 +137,6 @@ const DashboardPage = () => {
         </p>
       </div>
 
-      {/* Thống kê doanh thu theo tháng */}
       <div className="overflow-hidden rounded-xl bg-white shadow-sm">
 
         <h2 className="border-b p-5 text-lg font-bold text-gray-800">
@@ -192,7 +184,6 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Danh sách phòng chưa thanh toán */}
       <div className="overflow-hidden rounded-xl bg-white shadow-sm">
 
         <h2 className="border-b p-5 text-lg font-bold text-gray-800">
@@ -255,7 +246,6 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Tổng tiền chưa thanh toán */}
       <div className="rounded-xl border border-red-200 bg-white p-5 shadow-sm">
         <p className="text-sm text-gray-500">
           Tổng tiền chưa thanh toán
@@ -266,7 +256,6 @@ const DashboardPage = () => {
         </p>
       </div>
 
-      {/* Nút làm mới dữ liệu */}
       <div className="text-right">
         <button
           onClick={fetchDashboard}

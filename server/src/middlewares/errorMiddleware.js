@@ -1,3 +1,10 @@
+export class ApiError extends Error {
+  constructor(statusCode, message) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
+
 export const notFound = (req, res, next) => {
   const error = new Error(`Không tìm thấy đường dẫn - ${req.originalUrl}`);
   res.status(404);
@@ -5,7 +12,7 @@ export const notFound = (req, res, next) => {
 };
 
 export const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  const statusCode = err.statusCode || (res.statusCode === 200 ? 500 : res.statusCode);
   res.status(statusCode).json({
     success: false,
     message: err.message || 'Lỗi máy chủ nội bộ'
